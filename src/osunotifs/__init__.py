@@ -58,9 +58,9 @@ def main():
     for event in get_new_events(api, userid, processed_events):
         processed_events.add((event.id, event.created_at))
     while True:
+        sleep(20)
         purge_processed_events(processed_events)
         events = get_new_events(api, userid, processed_events)
         for event in events:
             process_event(event, ntfy_topic)
             processed_events.add((event.id, event.created_at))
-        sleep(20)
