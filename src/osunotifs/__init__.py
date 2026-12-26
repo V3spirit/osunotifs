@@ -1,8 +1,6 @@
 from ossapi import Event, Ossapi, UserLookupKey
 from ossapi.models import EventType
-from argparse import ArgumentParser
 from os import environ
-from dotenv import load_dotenv
 from datetime import datetime, timedelta, timezone
 from time import sleep
 from requests import post
@@ -44,14 +42,10 @@ def purge_processed_events(processed_events: set[tuple[int, datetime]]):
 
 
 def main():
-    parser = ArgumentParser(description="#1 Lost Notification Daemon")
-    parser.add_argument("-u", "--user", help="User to track")
-    args = parser.parse_args()
-    username = args.user
-    load_dotenv()
     client_id = int(environ["CLIENT_ID"])
     client_secret = environ["CLIENT_SECRET"]
     ntfy_topic = environ["NTFY_TOPIC"]
+    username = environ["OSU_USERNAME"]
     processed_events = set()
     api = Ossapi(client_id, client_secret)
     userid = api.user(username, key=UserLookupKey.USERNAME).id
