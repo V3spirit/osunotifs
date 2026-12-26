@@ -16,5 +16,9 @@ RUN uv sync --locked --no-install-project
 COPY . .
 RUN uv sync --locked
 
-CMD ["osunotifs"]
+# Ensure the virtual environment is on PATH
+ENV PATH="/app/.venv/bin:$PATH"
+
+# Run the application
+CMD ["/app/.venv/bin/osunotifs"]
 
