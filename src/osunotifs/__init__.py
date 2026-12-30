@@ -1,15 +1,17 @@
 from ossapi import Event, Ossapi, UserLookupKey
 from ossapi.models import EventType
 from os import environ
+from dotenv import load_dotenv
 from datetime import datetime, timedelta, timezone
 from time import sleep
 from requests import post
-
+import logging
+logger = logging.getLogger(__name__)
 
 def get_new_events(
     api: Ossapi, userid: int, processed_events: set[tuple[int, datetime]]
 ) -> list[Event]:
-    result = []
+    result: list[Event] = []
     events = api.user_recent_activity(userid, limit=2)
     for event in reversed(events):
         if (
@@ -17,6 +19,7 @@ def get_new_events(
             and (event.id, event.created_at) not in processed_events
         ):
             result.append(event)
+            logger.info(f"Found new event {event.beatmap} at {event.created_at}")
     return result
 
 
@@ -42,13 +45,18 @@ def purge_processed_events(processed_events: set[tuple[int, datetime]]):
 
 
 def main():
+    logging.basicConfig(level=logging.INFO)
+    _ = load_dotenv()
     client_id = int(environ["CLIENT_ID"])
     client_secret = environ["CLIENT_SECRET"]
     ntfy_topic = environ["NTFY_TOPIC"]
     username = environ["OSU_USERNAME"]
-    processed_events = set()
+    logger.debug("Environment variables loaded")
+    processed_events: set[tuple[int, datetime]] = set()
     api = Ossapi(client_id, client_secret)
+    logger.debug("API connected")
     userid = api.user(username, key=UserLookupKey.USERNAME).id
+    logger.debug(f"Searching for user {username} ({userid})")
     for event in get_new_events(api, userid, processed_events):
         processed_events.add((event.id, event.created_at))
     while True:
